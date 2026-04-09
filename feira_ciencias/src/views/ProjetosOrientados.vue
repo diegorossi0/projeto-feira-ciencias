@@ -9,9 +9,26 @@ const router = useRouter();
 const notificationStore = useNotificationStore();
 
 // ---BOTAO IA ---
-const sugerirIA = (tipo) => {
-  console.log("IA acionada para:", tipo);
-  filtroBusca.value = "Gerando sugestão...";
+// Dentro do <script setup> do seu arquivo .vue
+const sugerirIA = async (tipo) => {
+    filtroBusca.value = "Gerando sugestão...";
+
+    try {
+        // 2. Faz a chamada REAL para o Laravel
+        const response = await api.post('/ia/sugerir', {
+          tipo: tipo,
+          texto_atual: filtroBusca.value
+            }, { timeout: 60000 });;
+        
+
+        // 3. Pega a resposta que veio da sua chave da OpenAI e coloca no input
+        if (response.data && response.data.sugestao) {
+            filtroBusca.value = response.data.sugestao;
+        }
+    } catch (error) {
+        console.error("Erro na IA:", error);
+        filtroBusca.value = "Erro ao carregar sugestão.";
+    }
 };
 
 

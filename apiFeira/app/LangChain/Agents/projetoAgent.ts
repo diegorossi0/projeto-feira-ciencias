@@ -2,15 +2,20 @@ import { ChatOpenAI } from "@langchain/openai";
 import { createAgent, providerStrategy } from "langchain";
 import { z } from "zod";
 
-// Configuração do modelo usando a sua chave do .env
+// 1. Captura os argumentos enviados pelo Laravel
+const args = process.argv.slice(2);
+const tipo = args[0] || 'título';
+const texto = args[1] || '';
+const chaveDinamica = args[2]; // Recebe a chave API com segurança
+
+// 2. Configura o modelo com a chave que veio do argumento
 const model = new ChatOpenAI({
   modelName: "gpt-4o-mini",
   temperature: 0.7,
-  apiKey:apiKey: process.env.OPENAI_API_KEY
-
+  apiKey: process.env.OPENAI_API_KEY 
 });
 
-// Schema para garantir que a IA responda exatamente o que o Vue precisa
+// Schema para garantir a resposta em JSON
 const schema = z.object({
   sugestao: z.string()
 });
@@ -30,14 +35,10 @@ export async function executarAgenteProjeto(pergunta: string) {
   return result.structuredResponse;
 }
 
-// --- LOGICA DE EXECUÇÃO EDITADA PARA ES MODULES ---
-const args = process.argv.slice(2);
-const tipo = args[0] || 'título';
-const texto = args[1] || '';
-
-executarAgenteProjeto(`Sugira um(a) ${tipo} para: ${texto}`)
+// 3. Lógica de execução que o terminal do Laravel escuta
+executarAgenteProjeto(`Sugira um(a) ${tipo} para um projeto de feira de ciências: ${texto}`)
   .then(res => {
-    // Escreve direto na saída padrão e encerra
+    // Escreve o JSON puro na saída padrão
     process.stdout.write(JSON.stringify(res));
     process.exit(0);
   })

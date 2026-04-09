@@ -4,44 +4,32 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-
 class IAController extends Controller
 {
-    // IAController.php
-
-   public function sugerir(Request $request)
+    public function sugerir(Request $request)
     {
-        $tipo = $request->input('tipo');
-        $textoAtual = $request->input('texto_atual', 'projeto');
-
         try {
+            $tipo = $request->input('tipo', 'título');
+            $texto = $request->input('texto_atual', 'projeto');
             $path = base_path('app/LangChain/Agents/projetoAgent.ts');
-            $tipoArg = escapeshellarg($tipo);
-            $textoArg = escapeshellarg($textoAtual);
+            $key = env('OPENAI_API_KEY');
 
-            // Comando completo com tratamento de erro
-            $comando = "npx ts-node --esm -r dotenv/config \"{$path}\" {$tipoArg} {$textoArg} 2>&1";
-
-            // Usamos exec para capturar a saída em um array ($output)
-            $output = [];
-            $return_var = 0;
-            exec($comando, $output, $return_var);
-
-            // Junta as linhas da resposta
-            $resultado = implode("\n", $output);
+            // Comando simplificado para Windows
+            $comando = "npx ts-node --esm \"$path\" \"$tipo\" \"$texto\" \"$key\" 2>&1";
             
-            // LOG PARA DEBUG (Olhe o terminal do Laravel!)
-            \Log::info("Saída da IA: " . $resultado);
+            $output = [];
+            exec($comando, $output);
+            $resultado = implode("\n", $output);
 
-            // Tenta encontrar o JSON dentro da resposta (limpa avisos do Node)
             if (preg_match('/\{.*\}/s', $resultado, $matches)) {
                 return response()->json(json_decode($matches[0], true));
             }
 
-            return response()->json(['sugestao' => 'IA não respondeu corretamente.'], 500);
+            Log::error("IA falhou: " . $resultado);
+            return response()->json(['sugestao' => 'Erro na IA: ' . $resultado], 500);
 
         } catch (\Exception $e) {
-            return response()->json(['sugestao' => 'Erro interno.'], 500);
+            return response()->json(['sugestao' => $e->getMessage()], 500);
         }
     }
 }
