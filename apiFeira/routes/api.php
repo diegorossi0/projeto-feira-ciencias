@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\AvaliadorProjetoController;
 use App\Http\Controllers\Api\QuestionarioController;
 use App\Http\Controllers\Api\PerguntaQuestionarioController;
 use App\Http\Controllers\Api\VotoPopularController;
+use App\Http\Controllers\IAController; 
 
 /*
 |--------------------------------------------------------------------------
@@ -137,4 +138,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // Outros resources (podem ser movidos para os seus próprios grupos de permissão se necessário)
     Route::apiResource('objetivo_projetos', ObjetivoProjetoController::class);
     Route::apiResource('questao_pesquisas', QuestaoPesquisaController::class);
+
+    // -- INTELIGÊNCIA ARTIFICIAL (LangChain) --
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/ia/sugerir', [IAController::class, 'sugerir']);
+});
 });
