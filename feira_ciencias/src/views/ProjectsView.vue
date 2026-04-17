@@ -8,6 +8,8 @@ import { useEventoStore } from '@/stores/eventoStore'
 import { storeToRefs } from 'pinia'
 import ProjectCard from '@/components/ProjectCard.vue'
 import { useAuthStore } from '@/stores/authStore'
+import BotaoIa from '@/components/BotaoIa.vue';
+
 const authStore = useAuthStore()
 
 const router = useRouter()
@@ -186,6 +188,7 @@ onMounted(() => {
   fetchData()
 })
   
+
 
 // --- MÉTODOS PARA MODAIS ---
 
